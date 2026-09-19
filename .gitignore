@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.output/
+.nitro/
+.vercel/
+*.log
+.grok/preview.pid
+.grok/preview.log
+.DS_Store
+Thumbs.db

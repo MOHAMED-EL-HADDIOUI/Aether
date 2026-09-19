@@ -1,0 +1,17 @@
+<!doctype html><html><body style="margin:0;background:#888">
+<canvas id="c16" width="16" height="16"></canvas>
+<canvas id="c32" width="32" height="32"></canvas>
+<canvas id="c64" width="64" height="64"></canvas>
+<img id="src" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%0A%20%20%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%226%22%20fill%3D%22%230b0c0e%22%2F%3E%0A%20%20%3Cpath%20fill%3D%22%23ece8e1%22%20fill-rule%3D%22evenodd%22%20d%3D%22M16%206.2%2026.4%2025.4h-3.35l-1.62-3.12H10.57l-1.62%203.12H5.6L16%206.2Zm0%206.35-3.12%206.02h6.24L16%2012.55Z%22%2F%3E%0A%3C%2Fsvg%3E%0A" />
+<script>
+const img = document.getElementById('src');
+img.onload = () => {
+  for (const size of [16,32,64]) {
+    const c = document.getElementById('c'+size);
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, size, size);
+  }
+  document.body.dataset.ready = '1';
+};
+</script>
+</body></html>
