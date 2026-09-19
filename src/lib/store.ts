@@ -6,7 +6,7 @@ import {
   type Insight,
   type Sensitivity,
   type ToolId,
-} from "./world";
+} from "./world.ts";
 
 export interface LocalMessage {
   id: string;
@@ -14,6 +14,20 @@ export interface LocalMessage {
   time: string;
   body: string;
 }
+
+export interface SnoozedInsight {
+  id: string;
+  /** Epoch ms when the insight returns to the queue. */
+  until: number;
+}
+
+export const SNOOZE_OPTIONS = [
+  { id: "hour", label: "1 hour", ms: 3_600_000 },
+  { id: "tomorrow", label: "Tomorrow", ms: 24 * 3_600_000 },
+  { id: "week", label: "Next week", ms: 7 * 24 * 3_600_000 },
+] as const;
+
+export type SnoozeOptionId = (typeof SNOOZE_OPTIONS)[number]["id"];
 
 interface AetherState {
   hydrated: boolean;
@@ -25,11 +39,12 @@ interface AetherState {
   issueId: string;
   sensitivity: Sensitivity;
   dismissed: string[];
-  snoozed: string[];
+  snoozed: SnoozedInsight[];
   acted: string[];
   openInsightId: string | null;
   privacyOpen: boolean;
   settingsOpen: boolean;
+  paletteOpen: boolean;
   scenarioId: string | null;
   customOpen: boolean;
   draft: { tool: ToolId; channelId?: string; mailId?: string; text: string } | null;
@@ -48,10 +63,11 @@ interface AetherState {
   openInsight: (id: string) => void;
   closeInsight: () => void;
   dismissInsight: (id: string) => void;
-  snoozeInsight: (id: string) => void;
+  snoozeInsight: (id: string, optionId: SnoozeOptionId) => void;
   actOnInsight: (id: string) => void;
   setPrivacyOpen: (open: boolean) => void;
   setSettingsOpen: (open: boolean) => void;
+  setPaletteOpen: (open: boolean) => void;
   setScenario: (id: string | null) => void;
   setCustomOpen: (open: boolean) => void;
   placeDraft: (draft: AetherState["draft"]) => void;
@@ -70,11 +86,12 @@ const initial = {
   issueId: "i-saml",
   sensitivity: "balanced" as Sensitivity,
   dismissed: [] as string[],
-  snoozed: [] as string[],
+  snoozed: [] as SnoozedInsight[],
   acted: [] as string[],
   openInsightId: null as string | null,
   privacyOpen: false,
   settingsOpen: false,
+  paletteOpen: false,
   scenarioId: null as string | null,
   customOpen: false,
   draft: null as AetherState["draft"],
@@ -86,15 +103,16 @@ const initial = {
 export function eligibleInsights(
   sensitivity: Sensitivity,
   dismissed: string[],
-  snoozed: string[],
+  snoozed: SnoozedInsight[],
   acted: string[],
+  now: number = Date.now(),
 ): Insight[] {
   const min = SENSITIVITY_MIN[sensitivity];
   return INSIGHTS.filter(
     (i) =>
       i.confidence >= min &&
       !dismissed.includes(i.id) &&
-      !snoozed.includes(i.id) &&
+      !snoozed.some((s) => s.id === i.id && s.until > now) &&
       !acted.includes(i.id),
   ).sort((a, b) => b.confidence - a.confidence);
 }
@@ -111,6 +129,14 @@ export const useAether = create<AetherState>()(
           ...initial,
           hydrated: true,
           entered: true,
+          openInsightId: null,
+          privacyOpen: false,
+          settingsOpen: false,
+          paletteOpen: false,
+          scenarioId: null,
+          customOpen: false,
+          draft: null,
+          toast: null,
         }),
       setTool: (tool) => set({ tool, settingsOpen: false }),
       setChannel: (channelId) => set({ channelId, tool: "chat" }),
@@ -136,11 +162,13 @@ export const useAether = create<AetherState>()(
           toast: "Quiet. It will not come back.",
         });
       },
-      snoozeInsight: (id) => {
+      snoozeInsight: (id, optionId) => {
+        const option = SNOOZE_OPTIONS.find((o) => o.id === optionId) ?? SNOOZE_OPTIONS[1];
+        const until = Date.now() + option.ms;
         set({
-          snoozed: [...get().snoozed, id],
+          snoozed: [...get().snoozed.filter((s) => s.id !== id), { id, until }],
           openInsightId: get().openInsightId === id ? null : get().openInsightId,
-          toast: "Later.",
+          toast: `Snoozed until ${option.label.toLowerCase()}.`,
         });
       },
       actOnInsight: (id) => {
@@ -166,6 +194,7 @@ export const useAether = create<AetherState>()(
       setPrivacyOpen: (privacyOpen) =>
         set({ privacyOpen, settingsOpen: false, openInsightId: privacyOpen ? null : get().openInsightId }),
       setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
+      setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
       setScenario: (scenarioId) => set({ scenarioId, customOpen: false }),
       setCustomOpen: (customOpen) => set({ customOpen }),
       placeDraft: (draft) => set({ draft }),
@@ -201,11 +230,22 @@ export const useAether = create<AetherState>()(
     }),
     {
       name: "aether-palisade-v1",
+      version: 2,
       skipHydration: true,
+      migrate: (state) => {
+        const s = state as Record<string, unknown>;
+        // v1 stored snoozed as bare ids with no expiry — drop them so stale
+        // snoozes can't hide insights forever.
+        if (Array.isArray(s.snoozed) && s.snoozed.some((v) => typeof v === "string")) {
+          return { ...(s as object), snoozed: [] } as never;
+        }
+        return state as never;
+      },
       partialize: (s) => ({
         entered: s.entered,
         sensitivity: s.sensitivity,
         dismissed: s.dismissed,
+        snoozed: s.snoozed,
         acted: s.acted,
         shareGradients: s.shareGradients,
       }),

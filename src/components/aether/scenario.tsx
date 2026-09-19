@@ -10,10 +10,23 @@ import {
 import { Button } from "@/components/ui/button";
 import { modelCustomPath, type ModeledPath } from "@/lib/ask-aether";
 import { useAether } from "@/lib/store";
+import {
+  DELAY_LABELS,
+  EXEC_LABELS,
+  STAFFING_LABELS,
+  modelWhatIf,
+  type DelayWeeks,
+  type ExecEngagement,
+  type Staffing,
+} from "@/lib/what-if";
 import { money, type Insight } from "@/lib/world";
 import { cn } from "@/lib/utils";
 
 const WEEKS = ["Now", "+1w", "+2w", "+3w"];
+const DELAY_VALUES: DelayWeeks[] = [0, 2, 4, 8];
+
+/** Fictional baseline for the Northstar close — the demo's shared assumption. */
+const NORTHSTAR_BASE = { closePct: 78, dealValue: 2_400_000 };
 
 export function ScenarioBlock({ insight }: { insight: Insight }) {
   const scenarioId = useAether((s) => s.scenarioId);
@@ -30,6 +43,11 @@ export function ScenarioBlock({ insight }: { insight: Insight }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [custom, setCustom] = useState<ModeledPath | null>(null);
+  const [exec, setExec] = useState<ExecEngagement>(1);
+  const [delay, setDelay] = useState<DelayWeeks>(0);
+  const [staffing, setStaffing] = useState<Staffing>(0);
+
+  const local = modelWhatIf(NORTHSTAR_BASE, { exec, delayWks: delay, staffing });
 
   const paths = insight.scenarios ?? [];
   const active = paths.find((p) => p.id === scenarioId) ?? paths[0];
@@ -140,24 +158,59 @@ export function ScenarioBlock({ insight }: { insight: Insight }) {
 
       {customOpen ? (
         <div className="mt-5">
-          <label htmlFor="custom-path" className="text-sm text-muted">
-            Describe a third path
-          </label>
-          <textarea
-            id="custom-path"
-            rows={3}
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="What if we split the deal, or bring David into Monday’s review?"
-            className="mt-2 w-full rounded-lg bg-elevated px-3 py-2 text-sm text-fg placeholder:text-subtle shadow-[var(--shadow-border)] focus:outline-none focus:ring-2 focus:ring-ring/60"
-          />
-          <div className="mt-2 flex justify-end">
-            <Button size="sm" variant="inverse" disabled={busy || !question.trim()} onClick={runCustom}>
-              {busy ? "Modeling…" : "Model"}
+          <p className="text-xs tracking-wide text-subtle">Model another path — locally, instantly</p>
+          <VariableRow label="Executive involvement" options={EXEC_LABELS} value={exec} onSelect={(i) => setExec(i as ExecEngagement)} />
+          <VariableRow label="Launch delay" options={DELAY_LABELS} value={DELAY_VALUES.indexOf(delay)} onSelect={(i) => setDelay(DELAY_VALUES[i] ?? 0)} />
+          <VariableRow label="Implementation staffing" options={STAFFING_LABELS} value={staffing} onSelect={(i) => setStaffing(i as Staffing)} />
+
+          <div className="mt-4 rounded-lg bg-elevated p-4 shadow-[var(--shadow-border)]">
+            <p className="text-sm leading-relaxed text-fg">{local.verdict}</p>
+            <div className="mt-3 flex flex-wrap gap-6 font-mono text-sm tabular-nums">
+              <span>{local.closePct}% close</span>
+              <span>{money(local.expected)} expected</span>
+              <span className="text-muted">{local.risk} risk</span>
+            </div>
+            <ul className="mt-3 space-y-1">
+              {local.tradeoffs.map((t) => (
+                <li key={t} className="text-sm text-muted">
+                  {t}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm text-fg">{local.move}</p>
+            <Button
+              className="mt-4"
+              size="sm"
+              onClick={() => {
+                placeDraft({ tool: "chat", channelId: "exec", text: local.move });
+                setTool("chat");
+                closeInsight();
+                setToast("Draft placed in #exec.");
+              }}
+            >
+              Draft the move
             </Button>
           </div>
-          {busy ? <p className="shimmer mt-3 h-4 rounded-sm text-xs text-muted">Reading Palisade’s local shards…</p> : null}
-          {error ? <p className="mt-3 text-sm text-muted">{error}</p> : null}
+
+          <div className="mt-6 border-t border-border pt-5">
+            <label htmlFor="custom-path" className="text-sm text-muted">
+              Or describe it in words — refined with AI when available
+            </label>
+            <textarea
+              id="custom-path"
+              rows={3}
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="What if we split the deal, or bring David into Monday’s review?"
+              className="mt-2 w-full rounded-lg bg-elevated px-3 py-2 text-sm text-fg placeholder:text-subtle shadow-[var(--shadow-border)] focus:outline-none focus:ring-2 focus:ring-ring/60"
+            />
+            <div className="mt-2 flex justify-end">
+              <Button size="sm" variant="inverse" disabled={busy || !question.trim()} onClick={runCustom}>
+                {busy ? "Modeling…" : "Model with AI"}
+              </Button>
+            </div>
+            {busy ? <p className="shimmer mt-3 h-4 rounded-sm text-xs text-muted">Reading Palisade’s local shards…</p> : null}
+            {error ? <p className="mt-3 text-sm text-muted">{error} The variables above still model locally.</p> : null}
           {custom ? (
             <div className="mt-4 rounded-lg bg-elevated p-4 shadow-[var(--shadow-border)]">
               <p className="font-display text-lg">{custom.title}</p>
@@ -193,7 +246,42 @@ export function ScenarioBlock({ insight }: { insight: Insight }) {
             </div>
           ) : null}
         </div>
+        </div>
       ) : null}
+    </div>
+  );
+}
+
+function VariableRow({
+  label,
+  options,
+  value,
+  onSelect,
+}: {
+  label: string;
+  options: readonly string[];
+  value: number;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <div className="mt-3">
+      <p className="text-xs text-subtle">{label}</p>
+      <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label={label}>
+        {options.map((o, i) => (
+          <button
+            key={o}
+            type="button"
+            aria-pressed={i === value}
+            onClick={() => onSelect(i)}
+            className={cn(
+              "h-9 rounded-sm px-3 text-sm",
+              i === value ? "bg-fg text-bg" : "text-muted hover:text-fg",
+            )}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

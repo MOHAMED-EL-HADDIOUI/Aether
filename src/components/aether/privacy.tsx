@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useAether } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -7,6 +8,15 @@ export function PrivacyPanel() {
   const setOpen = useAether((s) => s.setPrivacyOpen);
   const share = useAether((s) => s.shareGradients);
   const setShare = useAether((s) => s.setShareGradients);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, setOpen]);
 
   if (!open) return null;
 

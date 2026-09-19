@@ -19,6 +19,10 @@ but currently OFF (`.grok/app-env.json`: `VITE_AUTH_ENABLED=false`, no DB).
 - `npm test` — `node --test scripts/**/*.test.mjs` plus TS tests under `src/lib/`.
   The pure-JS `scripts/*.test.mjs` suites run with no install; anything touching
   `src/`, playwright, or vite needs `npm install`.
+- Windows note: `scripts/with-app-env.mjs` spawns bare `vite`, which fails on
+  Windows (`spawn vite ENOENT` — needs `vite.cmd`). For local runs use
+  `node node_modules/vite/bin/vite.js <dev|build|preview>` directly with
+  `VITE_AUTH_ENABLED` set in the environment (same values the wrapper injects).
 - Sandbox-only QA tooling (Linux `/workspace`, needs install): `startup.sh`
   (`cd /workspace`), `node scripts/browser-smoke.mjs` (outputs must be under
   `/workspace` per `browser-guard.mjs`; `--baseline` takes a prior verdict-JSON path),

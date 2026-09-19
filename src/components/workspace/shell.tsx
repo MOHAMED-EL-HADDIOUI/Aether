@@ -4,6 +4,7 @@ import {
   LineChart,
   Mail,
   MessageSquare,
+  Search,
   Shield,
   SlidersHorizontal,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import { PrivacyPanel } from "@/components/aether/privacy";
 import { Button } from "@/components/ui/button";
 import { BoardView } from "@/components/workspace/board";
 import { ChatView } from "@/components/workspace/chat";
+import { CommandPalette } from "@/components/workspace/command-palette";
 import { CrmView } from "@/components/workspace/crm";
 import { MailView } from "@/components/workspace/mail";
 import { useAether, usePrimaryInsight } from "@/lib/store";
@@ -82,17 +84,18 @@ function Workspace() {
   const tool = useAether((s) => s.tool);
   const setTool = useAether((s) => s.setTool);
   const primary = usePrimaryInsight();
+  const primaryId = primary?.id;
   const [nudgeOn, setNudgeOn] = useState(false);
 
   useEffect(() => {
-    if (!primary) {
+    if (!primaryId) {
       setNudgeOn(false);
       return;
     }
     setNudgeOn(false);
     const t = window.setTimeout(() => setNudgeOn(true), 1400);
     return () => window.clearTimeout(t);
-  }, [primary?.id]);
+  }, [primaryId]);
 
   return (
     <div className="flex min-h-dvh bg-bg text-fg">
@@ -126,6 +129,15 @@ function Workspace() {
               variant="ghost"
               size="icon"
               className="size-11"
+              aria-label="Commands (Ctrl K)"
+              onClick={() => useAether.getState().setPaletteOpen(true)}
+            >
+              <Search />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-11"
               aria-label="Privacy"
               onClick={() => useAether.getState().setPrivacyOpen(true)}
             >
@@ -153,6 +165,7 @@ function Workspace() {
       <Nudge visible={nudgeOn} />
       <InsightPanel />
       <PrivacyPanel />
+      <CommandPalette />
     </div>
   );
 }

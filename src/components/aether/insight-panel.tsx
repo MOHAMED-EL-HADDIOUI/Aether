@@ -1,21 +1,31 @@
+import { useEffect } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Confidence, KindMark } from "@/components/aether/mark";
 import { ScenarioBlock } from "@/components/aether/scenario";
+import { SnoozeMenu } from "@/components/aether/snooze-menu";
 import { useAether } from "@/lib/store";
-import { MESSAGES, insightById } from "@/lib/world";
+import { MESSAGES, evidenceContext, insightById } from "@/lib/world";
 
 export function InsightPanel() {
   const id = useAether((s) => s.openInsightId);
   const close = useAether((s) => s.closeInsight);
   const dismiss = useAether((s) => s.dismissInsight);
-  const snooze = useAether((s) => s.snoozeInsight);
   const act = useAether((s) => s.actOnInsight);
   const setTool = useAether((s) => s.setTool);
   const setChannel = useAether((s) => s.setChannel);
   const setMail = useAether((s) => s.setMail);
   const setDeal = useAether((s) => s.setDeal);
   const setIssue = useAether((s) => s.setIssue);
+
+  useEffect(() => {
+    if (!id) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [id, close]);
 
   if (!id) return null;
   const insight = insightById(id);
@@ -62,6 +72,9 @@ export function InsightPanel() {
                 >
                   <p className="text-xs text-subtle">{e.label}</p>
                   <p className="mt-1 text-sm text-fg">{e.quote}</p>
+                  {evidenceContext(e) ? (
+                    <p className="mt-1 font-mono text-xs text-subtle">{evidenceContext(e)}</p>
+                  ) : null}
                 </button>
               </li>
             ))}
@@ -73,9 +86,7 @@ export function InsightPanel() {
             <Button variant="inverse" onClick={() => act(insight.id)}>
               {insight.action.label}
             </Button>
-            <Button variant="ghost" onClick={() => snooze(insight.id)}>
-              Later
-            </Button>
+            <SnoozeMenu insightId={insight.id} />
             <Button variant="ghost" onClick={() => dismiss(insight.id)}>
               Quiet
             </Button>

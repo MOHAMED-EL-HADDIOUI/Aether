@@ -35,6 +35,9 @@ export const modelCustomPath = createServerFn({ method: "POST" })
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
+      // Never hang the panel on a stalled provider — the local what-if
+      // engine (`src/lib/what-if.ts`) covers the offline path instead.
+      signal: AbortSignal.timeout(20_000),
       body: JSON.stringify({
         model: "grok-4.5",
         temperature: 0.4,

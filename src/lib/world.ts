@@ -651,3 +651,28 @@ export function person(id: string) {
 export function evidenceForRef(tool: ToolId, refId: string) {
   return INSIGHTS.filter((i) => i.evidence.some((e) => e.tool === tool && e.refId === refId));
 }
+
+/**
+ * One-line source context for an evidence item — who/when/where it came from,
+ * resolved from the world model so components never duplicate business facts.
+ */
+export function evidenceContext(e: Evidence): string | null {
+  if (e.tool === "chat") {
+    const m = MESSAGES.find((m) => m.id === e.refId);
+    if (!m) return null;
+    return `${person(m.authorId)?.name ?? "Unknown"} · ${m.time}`;
+  }
+  if (e.tool === "mail") {
+    const t = MAIL.find((t) => t.id === e.refId);
+    if (!t) return null;
+    return `${person(t.fromId)?.name ?? "Unknown"} · ${t.time}`;
+  }
+  if (e.tool === "crm") {
+    const d = DEALS.find((d) => d.id === e.refId);
+    if (!d) return null;
+    return `${d.account} · ${money(d.amount)} · close ${d.close}`;
+  }
+  const i = ISSUES.find((i) => i.id === e.refId);
+  if (!i) return null;
+  return `${i.key} · ${person(i.ownerId)?.name ?? "Unknown"} · ${i.column}`;
+}

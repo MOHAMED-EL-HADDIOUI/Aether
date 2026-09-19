@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Confidence, KindMark } from "@/components/aether/mark";
+import { SnoozeMenu } from "@/components/aether/snooze-menu";
 import { useAether, usePrimaryInsight } from "@/lib/store";
 
 export function Nudge({ visible }: { visible: boolean }) {
   const insight = usePrimaryInsight();
   const openInsight = useAether((s) => s.openInsight);
-  const snoozeInsight = useAether((s) => s.snoozeInsight);
   const openInsightId = useAether((s) => s.openInsightId);
 
   if (!insight || !visible || openInsightId) return null;
@@ -23,9 +23,7 @@ export function Nudge({ visible }: { visible: boolean }) {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap justify-end gap-1">
-          <Button variant="ghost" size="sm" onClick={() => snoozeInsight(insight.id)}>
-            Later
-          </Button>
+          <SnoozeMenu insightId={insight.id} />
           <Button variant="inverse" size="sm" onClick={() => openInsight(insight.id)}>
             Consider
           </Button>
