@@ -21,7 +21,10 @@ describe("insight ranking", () => {
     const s = useAether.getState();
     const list = eligibleInsights("alert", s.dismissed, s.snoozed, s.acted);
     const scores = list.map((i) => i.confidence);
-    assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
+    assert.deepEqual(
+      scores,
+      [...scores].sort((a, b) => b - a),
+    );
   });
 });
 
@@ -30,17 +33,27 @@ describe("insight state transitions", () => {
     useAether.getState().dismissInsight("northstar-slip");
     const s = useAether.getState();
     assert.ok(s.dismissed.includes("northstar-slip"));
-    assert.ok(!eligibleInsights("quiet", s.dismissed, s.snoozed, s.acted).some((i) => i.id === "northstar-slip"));
+    assert.ok(
+      !eligibleInsights("quiet", s.dismissed, s.snoozed, s.acted).some(
+        (i) => i.id === "northstar-slip",
+      ),
+    );
   });
 
   it("snooze hides until expiry, then the insight returns", () => {
     useAether.getState().snoozeInsight("northstar-slip", "week");
     const s = useAether.getState();
     assert.equal(s.snoozed.length, 1);
-    assert.ok(!eligibleInsights("quiet", s.dismissed, s.snoozed, s.acted).some((i) => i.id === "northstar-slip"));
+    assert.ok(
+      !eligibleInsights("quiet", s.dismissed, s.snoozed, s.acted).some(
+        (i) => i.id === "northstar-slip",
+      ),
+    );
     const inEightDays = Date.now() + 8 * 24 * 3_600_000;
     assert.ok(
-      eligibleInsights("quiet", s.dismissed, s.snoozed, s.acted, inEightDays).some((i) => i.id === "northstar-slip"),
+      eligibleInsights("quiet", s.dismissed, s.snoozed, s.acted, inEightDays).some(
+        (i) => i.id === "northstar-slip",
+      ),
     );
   });
 

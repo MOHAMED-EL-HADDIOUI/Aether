@@ -23,18 +23,18 @@ No feeds. No noise. Just signals, evidence, and one concrete next move.
 
 ## ✨ What it does
 
-| | |
-|---|---|
-| 🏢 **A living workspace** | Chat, Mail, Pipeline and Board — four tools, one coherent fake company, all cross-linked |
-| 🔮 **Signals, not notifications** | Insights ranked by confidence, filtered by your sensitivity (Quiet / Balanced / Alert) |
-| 🧾 **Every claim has receipts** | Each insight cites the exact message, mail, deal or ticket it came from |
-| 🔀 **Scenario paths** | Compare futures side-by-side — close probability, expected value, tradeoffs, the move |
-| 🧪 **What-if modeling** | Tune executive involvement, delay and staffing — deterministic local model, instant results |
-| ⌨️ **Command palette** | `Ctrl/⌘ K` — jump to tools, open signals, tune sensitivity, reset the demo |
-| 😴 **Real snooze** | 1 hour / tomorrow / next week — insights return when the time is up |
-| ✍️ **Drafts in context** | Acting on a signal drops a ready-to-send draft into the right channel |
-| 🤖 **Optional AI modeling** | Ask "what if…?" and Grok models a custom path (needs `XAI_API_KEY`, degrades gracefully) |
-| 🔒 **Privacy-first** | Local-first demo state, a privacy panel, zero tracking |
+|                                   |                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------- |
+| 🏢 **A living workspace**         | Chat, Mail, Pipeline and Board — four tools, one coherent fake company, all cross-linked    |
+| 🔮 **Signals, not notifications** | Insights ranked by confidence, filtered by your sensitivity (Quiet / Balanced / Alert)      |
+| 🧾 **Every claim has receipts**   | Each insight cites the exact message, mail, deal or ticket it came from                     |
+| 🔀 **Scenario paths**             | Compare futures side-by-side — close probability, expected value, tradeoffs, the move       |
+| 🧪 **What-if modeling**           | Tune executive involvement, delay and staffing — deterministic local model, instant results |
+| ⌨️ **Command palette**            | `Ctrl/⌘ K` — jump to tools, open signals, tune sensitivity, reset the demo                  |
+| 😴 **Real snooze**                | 1 hour / tomorrow / next week — insights return when the time is up                         |
+| ✍️ **Drafts in context**          | Acting on a signal drops a ready-to-send draft into the right channel                       |
+| 🤖 **Optional AI modeling**       | Ask "what if…?" and Grok models a custom path (needs `XAI_API_KEY`, degrades gracefully)    |
+| 🔒 **Privacy-first**              | Local-first demo state, a privacy panel, zero tracking                                      |
 
 ## 📖 The story you'll walk into
 
@@ -68,13 +68,13 @@ npm install
 npm run dev        # → http://localhost:8080
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Dev server on `0.0.0.0:8080` (always via npm — never raw `vite`) |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint |
-| `npm run build` | Production build + DB migrate |
-| `npm test` | Unit tests (`scripts/` + `src/lib/` — ranking, transitions, what-if, reset) |
+| Command             | What it does                                                                |
+| ------------------- | --------------------------------------------------------------------------- |
+| `npm run dev`       | Dev server on `0.0.0.0:8080` (always via npm — never raw `vite`)            |
+| `npm run typecheck` | `tsc --noEmit`                                                              |
+| `npm run lint`      | ESLint                                                                      |
+| `npm run build`     | Production build + DB migrate                                               |
+| `npm test`          | Unit tests (`scripts/` + `src/lib/` — ranking, transitions, what-if, reset) |
 
 > The demo runs entirely on static data + `localStorage` (`aether-palisade-v1`) — no database,
 > no account needed. Auth and Postgres (Neon / PGLite) are pre-wired and opt-in only.

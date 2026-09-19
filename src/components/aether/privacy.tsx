@@ -30,9 +30,12 @@ export function PrivacyPanel() {
       />
       <div className="panel-in relative m-3 w-full max-w-md rounded-2xl bg-surface p-6 shadow-[var(--shadow-border),var(--shadow-lift)]">
         <p className="text-xs tracking-wide text-subtle">Federated, on purpose</p>
-        <h2 className="mt-2 font-display text-2xl leading-snug">Gradients move. Messages do not.</h2>
+        <h2 className="mt-2 font-display text-2xl leading-snug">
+          Gradients move. Messages do not.
+        </h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          Each Palisade team trains a local model on its own chat, mail, pipeline, and board. Only weight shards leave the device. Aether never stores a sentence in a shared brain.
+          Each Palisade team trains a local model on its own chat, mail, pipeline, and board. Only
+          weight shards leave the device. Aether never stores a sentence in a shared brain.
         </p>
 
         <div className="mx-auto my-8 grid size-52 grid-cols-3 grid-rows-3 place-items-center">
@@ -89,7 +92,9 @@ export function PrivacyPanel() {
 function Node({ label, on }: { label: string; on: boolean }) {
   return (
     <span className="flex flex-col items-center gap-1">
-      <span className={cn("size-2.5 rounded-full", on ? "bg-accent aether-breathe" : "bg-subtle")} />
+      <span
+        className={cn("size-2.5 rounded-full", on ? "bg-accent aether-breathe" : "bg-subtle")}
+      />
       <span className="text-xs text-muted">{label}</span>
     </span>
   );

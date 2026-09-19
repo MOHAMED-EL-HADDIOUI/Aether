@@ -23,7 +23,7 @@ export function SnoozeMenu({ insightId }: { insightId: string }) {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("mousedown", onPointer);
     };
-  }, [open ]);
+  }, [open]);
 
   return (
     <div ref={ref} className="relative">

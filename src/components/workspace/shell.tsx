@@ -60,7 +60,8 @@ export function Shell() {
       <main className="flex min-h-dvh flex-col items-center justify-center bg-bg px-6 text-center">
         <h1 className="font-display text-3xl text-fg">Aether</h1>
         <p className="mt-4 max-w-sm text-base text-muted">
-          It sits across Palisade’s tools. It appears only when a decision, a risk, or an opening is actually worth the interruption.
+          It sits across Palisade’s tools. It appears only when a decision, a risk, or an opening is
+          actually worth the interruption.
         </p>
       </main>
     );
@@ -106,7 +107,13 @@ function Workspace() {
         </div>
         <nav className="flex flex-col gap-1 px-2">
           {TOOLS.map((t) => (
-            <ToolButton key={t.id} id={t.id} label={t.label} active={tool === t.id} onClick={() => setTool(t.id)} />
+            <ToolButton
+              key={t.id}
+              id={t.id}
+              label={t.label}
+              active={tool === t.id}
+              onClick={() => setTool(t.id)}
+            />
           ))}
         </nav>
         <div className="mt-auto px-3 py-4">
@@ -158,7 +165,14 @@ function Workspace() {
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-border bg-bg md:hidden">
         {TOOLS.map((t) => (
-          <ToolButton key={t.id} id={t.id} label={t.label} active={tool === t.id} onClick={() => setTool(t.id)} compact />
+          <ToolButton
+            key={t.id}
+            id={t.id}
+            label={t.label}
+            active={tool === t.id}
+            onClick={() => setTool(t.id)}
+            compact
+          />
         ))}
       </nav>
 

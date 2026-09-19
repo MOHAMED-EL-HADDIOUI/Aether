@@ -45,7 +45,13 @@ export function InsightPanel() {
             <KindMark kind={insight.kind} />
             <h2 className="mt-3 font-display text-2xl leading-snug text-fg">{insight.headline}</h2>
           </div>
-          <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={close} aria-label="Close">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11 shrink-0"
+            onClick={close}
+            aria-label="Close"
+          >
             <X />
           </Button>
         </header>

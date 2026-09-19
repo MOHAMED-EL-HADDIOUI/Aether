@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip as ReTooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Line, LineChart, ResponsiveContainer, Tooltip as ReTooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { modelCustomPath, type ModeledPath } from "@/lib/ask-aether";
 import { useAether } from "@/lib/store";
@@ -74,8 +67,7 @@ export function ScenarioBlock({ insight }: { insight: Insight }) {
     }
   }
 
-  if (!paths.length && !customOpen) return null;
-
+  // Every insight gets the local what-if modeler, even without preset paths.
   return (
     <div className="mt-8">
       <p className="text-xs tracking-wide text-subtle">Scenario</p>
@@ -111,8 +103,22 @@ export function ScenarioBlock({ insight }: { insight: Insight }) {
           <div className="h-40">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chart} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <XAxis dataKey="week" stroke="currentColor" className="text-subtle" tick={{ fill: "currentColor", fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} stroke="currentColor" className="text-subtle" tick={{ fill: "currentColor", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="week"
+                  stroke="currentColor"
+                  className="text-subtle"
+                  tick={{ fill: "currentColor", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  stroke="currentColor"
+                  className="text-subtle"
+                  tick={{ fill: "currentColor", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <ReTooltip
                   contentStyle={{
                     background: "var(--color-elevated)",
@@ -122,7 +128,13 @@ export function ScenarioBlock({ insight }: { insight: Insight }) {
                   }}
                   formatter={(v) => [`${v}%`, "Close"]}
                 />
-                <Line type="monotone" dataKey="close" stroke="var(--color-accent)" strokeWidth={1.75} dot={{ r: 3, fill: "var(--color-accent)" }} />
+                <Line
+                  type="monotone"
+                  dataKey="close"
+                  stroke="var(--color-accent)"
+                  strokeWidth={1.75}
+                  dot={{ r: 3, fill: "var(--color-accent)" }}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -158,10 +170,27 @@ export function ScenarioBlock({ insight }: { insight: Insight }) {
 
       {customOpen ? (
         <div className="mt-5">
-          <p className="text-xs tracking-wide text-subtle">Model another path — locally, instantly</p>
-          <VariableRow label="Executive involvement" options={EXEC_LABELS} value={exec} onSelect={(i) => setExec(i as ExecEngagement)} />
-          <VariableRow label="Launch delay" options={DELAY_LABELS} value={DELAY_VALUES.indexOf(delay)} onSelect={(i) => setDelay(DELAY_VALUES[i] ?? 0)} />
-          <VariableRow label="Implementation staffing" options={STAFFING_LABELS} value={staffing} onSelect={(i) => setStaffing(i as Staffing)} />
+          <p className="text-xs tracking-wide text-subtle">
+            Model another path — locally, instantly
+          </p>
+          <VariableRow
+            label="Executive involvement"
+            options={EXEC_LABELS}
+            value={exec}
+            onSelect={(i) => setExec(i as ExecEngagement)}
+          />
+          <VariableRow
+            label="Launch delay"
+            options={DELAY_LABELS}
+            value={DELAY_VALUES.indexOf(delay)}
+            onSelect={(i) => setDelay(DELAY_VALUES[i] ?? 0)}
+          />
+          <VariableRow
+            label="Implementation staffing"
+            options={STAFFING_LABELS}
+            value={staffing}
+            onSelect={(i) => setStaffing(i as Staffing)}
+          />
 
           <div className="mt-4 rounded-lg bg-elevated p-4 shadow-[var(--shadow-border)]">
             <p className="text-sm leading-relaxed text-fg">{local.verdict}</p>
@@ -205,47 +234,60 @@ export function ScenarioBlock({ insight }: { insight: Insight }) {
               className="mt-2 w-full rounded-lg bg-elevated px-3 py-2 text-sm text-fg placeholder:text-subtle shadow-[var(--shadow-border)] focus:outline-none focus:ring-2 focus:ring-ring/60"
             />
             <div className="mt-2 flex justify-end">
-              <Button size="sm" variant="inverse" disabled={busy || !question.trim()} onClick={runCustom}>
+              <Button
+                size="sm"
+                variant="inverse"
+                disabled={busy || !question.trim()}
+                onClick={runCustom}
+              >
                 {busy ? "Modeling…" : "Model with AI"}
               </Button>
             </div>
-            {busy ? <p className="shimmer mt-3 h-4 rounded-sm text-xs text-muted">Reading Palisade’s local shards…</p> : null}
-            {error ? <p className="mt-3 text-sm text-muted">{error} The variables above still model locally.</p> : null}
-          {custom ? (
-            <div className="mt-4 rounded-lg bg-elevated p-4 shadow-[var(--shadow-border)]">
-              <p className="font-display text-lg">{custom.title}</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{custom.verdict}</p>
-              <div className="mt-3 flex gap-6 font-mono text-sm tabular-nums">
-                <span>{custom.closePct}% close</span>
-                <span>{custom.expected}</span>
+            {busy ? (
+              <p className="shimmer mt-3 h-4 rounded-sm text-xs text-muted">
+                Reading Palisade’s local shards…
+              </p>
+            ) : null}
+            {error ? (
+              <p className="mt-3 text-sm text-muted">
+                {error} The variables above still model locally.
+              </p>
+            ) : null}
+            {custom ? (
+              <div className="mt-4 rounded-lg bg-elevated p-4 shadow-[var(--shadow-border)]">
+                <p className="font-display text-lg">{custom.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{custom.verdict}</p>
+                <div className="mt-3 flex gap-6 font-mono text-sm tabular-nums">
+                  <span>{custom.closePct}% close</span>
+                  <span>{custom.expected}</span>
+                </div>
+                <ul className="mt-3 space-y-1">
+                  {custom.tradeoffs.map((t) => (
+                    <li key={t} className="text-sm text-muted">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm text-fg">{custom.move}</p>
+                <Button
+                  className="mt-4"
+                  size="sm"
+                  onClick={() => {
+                    placeDraft({
+                      tool: "chat",
+                      channelId: "exec",
+                      text: `${custom.move}`,
+                    });
+                    setTool("chat");
+                    closeInsight();
+                    setToast("Draft placed in #exec.");
+                  }}
+                >
+                  Draft the move
+                </Button>
               </div>
-              <ul className="mt-3 space-y-1">
-                {custom.tradeoffs.map((t) => (
-                  <li key={t} className="text-sm text-muted">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-sm text-fg">{custom.move}</p>
-              <Button
-                className="mt-4"
-                size="sm"
-                onClick={() => {
-                  placeDraft({
-                    tool: "chat",
-                    channelId: "exec",
-                    text: `${custom.move}`,
-                  });
-                  setTool("chat");
-                  closeInsight();
-                  setToast("Draft placed in #exec.");
-                }}
-              >
-                Draft the move
-              </Button>
-            </div>
-          ) : null}
-        </div>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>

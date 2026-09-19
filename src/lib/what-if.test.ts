@@ -19,7 +19,9 @@ describe("what-if model", () => {
 
   it("delay lowers close probability monotonically", () => {
     const delays = [0, 2, 4, 8] as const;
-    const closes = delays.map((d) => modelWhatIf(BASE, { exec: 1, delayWks: d, staffing: 0 }).closePct);
+    const closes = delays.map(
+      (d) => modelWhatIf(BASE, { exec: 1, delayWks: d, staffing: 0 }).closePct,
+    );
     for (let i = 1; i < closes.length; i += 1) assert.ok(closes[i] < closes[i - 1]);
   });
 

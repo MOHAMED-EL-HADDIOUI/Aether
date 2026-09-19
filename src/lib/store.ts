@@ -1,12 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import {
-  INSIGHTS,
-  SENSITIVITY_MIN,
-  type Insight,
-  type Sensitivity,
-  type ToolId,
-} from "./world.ts";
+import { INSIGHTS, SENSITIVITY_MIN, type Insight, type Sensitivity, type ToolId } from "./world.ts";
 
 export interface LocalMessage {
   id: string;
@@ -152,8 +146,7 @@ export const useAether = create<AetherState>()(
           customOpen: false,
           scenarioId: INSIGHTS.find((i) => i.id === openInsightId)?.scenarios?.[0]?.id ?? null,
         }),
-      closeInsight: () =>
-        set({ openInsightId: null, customOpen: false, scenarioId: null }),
+      closeInsight: () => set({ openInsightId: null, customOpen: false, scenarioId: null }),
       dismissInsight: (id) => {
         const dismissed = [...get().dismissed, id];
         set({
@@ -192,7 +185,11 @@ export const useAether = create<AetherState>()(
         });
       },
       setPrivacyOpen: (privacyOpen) =>
-        set({ privacyOpen, settingsOpen: false, openInsightId: privacyOpen ? null : get().openInsightId }),
+        set({
+          privacyOpen,
+          settingsOpen: false,
+          openInsightId: privacyOpen ? null : get().openInsightId,
+        }),
       setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
       setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
       setScenario: (scenarioId) => set({ scenarioId, customOpen: false }),
@@ -254,5 +251,7 @@ export const useAether = create<AetherState>()(
 );
 
 export function usePrimaryInsight() {
-  return useAether((s) => eligibleInsights(s.sensitivity, s.dismissed, s.snoozed, s.acted)[0] ?? null);
+  return useAether(
+    (s) => eligibleInsights(s.sensitivity, s.dismissed, s.snoozed, s.acted)[0] ?? null,
+  );
 }

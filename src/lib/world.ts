@@ -449,7 +449,8 @@ export const INSIGHTS: Insight[] = [
       {
         id: "staff-saml",
         title: "Move two engineers onto SAML this week",
-        summary: "Analytics v2 slips three weeks. Monday’s review can pass. Maya still in the room.",
+        summary:
+          "Analytics v2 slips three weeks. Monday’s review can pass. Maya still in the room.",
         closePct: [78, 84, 89, 91],
         expected: 2_180_000,
         tradeoffs: [
@@ -566,7 +567,8 @@ export const INSIGHTS: Insight[] = [
         tool: "chat",
         refId: "m10",
         label: "#cs-alerts · Nia",
-        quote: "CSV truncates at 10k rows. Two enterprise customers, including Northstar’s security team.",
+        quote:
+          "CSV truncates at 10k rows. Two enterprise customers, including Northstar’s security team.",
       },
       {
         tool: "mail",

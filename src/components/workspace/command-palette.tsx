@@ -89,7 +89,15 @@ export function CommandPalette() {
   );
 }
 
-function PaletteItem({ onSelect, label, hint }: { onSelect: () => void; label: string; hint?: string }) {
+function PaletteItem({
+  onSelect,
+  label,
+  hint,
+}: {
+  onSelect: () => void;
+  label: string;
+  hint?: string;
+}) {
   return (
     <Command.Item
       onSelect={onSelect}

@@ -46,7 +46,12 @@ function clamp(n: number, lo: number, hi: number): number {
 /** Transparent derived model — every change visibly updates the UI. */
 export function modelWhatIf(base: WhatIfBase, inputs: WhatIfInputs): WhatIfResult {
   const closePct = clamp(
-    Math.round(base.closePct + EXEC_DELTA[inputs.exec] + DELAY_DELTA[inputs.delayWks] + STAFFING_DELTA[inputs.staffing]),
+    Math.round(
+      base.closePct +
+        EXEC_DELTA[inputs.exec] +
+        DELAY_DELTA[inputs.delayWks] +
+        STAFFING_DELTA[inputs.staffing],
+    ),
     5,
     97,
   );
